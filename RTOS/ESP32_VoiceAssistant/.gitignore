@@ -1,0 +1,6 @@
+build/
+managed_components/
+dependencies.lock
+# sdkconfig holds your Wi-Fi password and API keys - never commit it
+sdkconfig
+sdkconfig.old

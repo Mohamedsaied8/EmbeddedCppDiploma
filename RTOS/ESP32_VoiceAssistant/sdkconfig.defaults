@@ -1,0 +1,26 @@
+# Target: classic ESP32 (ESP32-WROOM-32 / DevKitC). Change with: idf.py set-target <chip>
+CONFIG_IDF_TARGET="esp32"
+
+# 4 MB flash, one big app partition (Wi-Fi + TLS + HTTP client is ~1 MB)
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_PARTITION_TABLE_SINGLE_APP_LARGE=y
+
+# 1 ms tick so vTaskDelay(pdMS_TO_TICKS(x)) is precise
+CONFIG_FREERTOS_HZ=1000
+
+# HTTPS: use the built-in CA bundle (api.anthropic.com, api.openai.com)
+CONFIG_MBEDTLS_CERTIFICATE_BUNDLE=y
+CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_DEFAULT_FULL=y
+# Allocate TLS record buffers only while needed -> leaves more RAM for audio
+CONFIG_MBEDTLS_DYNAMIC_BUFFER=y
+CONFIG_MBEDTLS_DYNAMIC_FREE_CONFIG_DATA=y
+CONFIG_MBEDTLS_DYNAMIC_FREE_CA_CERT=y
+
+# More Wi-Fi/LWIP friendliness for large uploads
+CONFIG_LWIP_TCP_SND_BUF_DEFAULT=11520
+CONFIG_LWIP_TCP_WND_DEFAULT=11520
+
+# If you use an ESP32-WROVER (has 4/8 MB PSRAM) uncomment these and raise
+# "Max recording length" in menuconfig to 10+ seconds:
+# CONFIG_SPIRAM=y
+# CONFIG_SPIRAM_USE_MALLOC=y

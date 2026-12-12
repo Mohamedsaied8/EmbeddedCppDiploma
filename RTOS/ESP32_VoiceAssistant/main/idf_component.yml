@@ -1,0 +1,4 @@
+dependencies:
+  idf: ">=5.3"
+  # cJSON was moved out of ESP-IDF core in v6 - fetched from the component registry
+  espressif/cjson: "^1.7.19"

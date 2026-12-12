@@ -1,0 +1,3 @@
+data/
+artifacts/model.pt
+__pycache__/

@@ -1,0 +1,145 @@
+menu "Voice Assistant Configuration"
+
+    menu "Wi-Fi"
+        config VA_WIFI_SSID
+            string "Wi-Fi SSID"
+            default "myssid"
+
+        config VA_WIFI_PASSWORD
+            string "Wi-Fi password"
+            default "mypassword"
+            help
+                Leave empty for an open network.
+    endmenu
+
+    menu "Claude (LLM)"
+        config VA_ANTHROPIC_API_KEY
+            string "Anthropic API key"
+            default ""
+            help
+                Create one at https://platform.claude.com . Stored in sdkconfig,
+                which is git-ignored - never commit it.
+
+        config VA_CLAUDE_MODEL
+            string "Claude model"
+            default "claude-opus-5-5"
+
+        config VA_CLAUDE_EFFORT
+            string "Effort (low / medium / high)"
+            default "low"
+            help
+                Lower effort = faster answers. "low" suits short spoken replies.
+
+        config VA_CLAUDE_MAX_TOKENS
+            int "max_tokens (thinking + answer)"
+            default 2048
+            range 512 16000
+
+        config VA_HISTORY_TURNS
+            int "Conversation turns to remember (0 = none)"
+            default 3
+            range 0 10
+    endmenu
+
+    menu "Speech (OpenAI STT + TTS)"
+        config VA_OPENAI_API_KEY
+            string "OpenAI API key (speech-to-text and text-to-speech)"
+            default ""
+
+        config VA_STT_URL
+            string "Transcription endpoint"
+            default "https://api.openai.com/v1/audio/transcriptions"
+
+        config VA_STT_MODEL
+            string "Transcription model"
+            default "gpt-4o-mini-transcribe"
+
+        config VA_STT_LANGUAGE
+            string "Spoken language hint (ISO-639-1, e.g. ar / en, empty = auto)"
+            default ""
+
+        config VA_TTS_URL
+            string "Text-to-speech endpoint"
+            default "https://api.openai.com/v1/audio/speech"
+
+        config VA_TTS_MODEL
+            string "TTS model"
+            default "gpt-4o-mini-tts"
+
+        config VA_TTS_VOICE
+            string "TTS voice"
+            default "alloy"
+    endmenu
+
+    menu "Audio hardware"
+        comment "INMP441 I2S MEMS microphone (I2S0, RX)"
+
+        config VA_MIC_SCK_GPIO
+            int "Mic SCK (BCLK) GPIO"
+            default 32
+        config VA_MIC_WS_GPIO
+            int "Mic WS (LRCLK) GPIO"
+            default 25
+        config VA_MIC_SD_GPIO
+            int "Mic SD (data) GPIO"
+            default 33
+
+        config VA_MIC_USE_RIGHT_SLOT
+            bool "Mic L/R pin tied to 3V3 (right slot)"
+            default n
+            help
+                INMP441 outputs on the left slot when L/R = GND (default wiring).
+                Enable this if L/R is tied to 3V3 - or if the recording is silent.
+
+        config VA_MIC_SAMPLE_RATE
+            int "Mic sample rate (Hz)"
+            default 16000
+
+        config VA_MIC_GAIN_SHIFT
+            int "Mic 32->16 bit right shift (smaller = louder)"
+            default 14
+            range 8 18
+
+        config VA_MAX_RECORD_SECONDS
+            int "Max recording length (s)"
+            default 4
+            range 1 30
+            help
+                16 kHz x 16 bit = 32 KB per second, held in RAM.
+                Keep <= 4 s on an ESP32-WROOM (no PSRAM). With PSRAM you can go higher.
+
+        comment "MAX98357A I2S class-D amplifier (I2S1, TX)"
+
+        config VA_SPK_BCLK_GPIO
+            int "Amp BCLK GPIO"
+            default 26
+        config VA_SPK_LRC_GPIO
+            int "Amp LRC (WS) GPIO"
+            default 27
+        config VA_SPK_DIN_GPIO
+            int "Amp DIN GPIO"
+            default 22
+
+        config VA_SPK_SAMPLE_RATE
+            int "Speaker sample rate (Hz) - must match TTS PCM output"
+            default 24000
+
+        config VA_SPK_VOLUME
+            int "Speaker volume (%)"
+            default 60
+            range 0 100
+    endmenu
+
+    menu "User interface"
+        config VA_BUTTON_GPIO
+            int "Push-to-talk button GPIO (active low)"
+            default 0
+            help
+                GPIO0 is the BOOT button on most ESP32 DevKits.
+
+        config VA_LED_GPIO
+            int "Status LED GPIO"
+            default 2
+    endmenu
+
+endmenu
